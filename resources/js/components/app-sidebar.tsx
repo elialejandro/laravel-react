@@ -11,7 +11,8 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import * as Schools from '@/routes/management/schools';
+import * as Schools from '@/routes/schools';
+import * as SchoolsManagement from '@/routes/management/schools';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
 import { BookOpen, Folder, GraduationCap, LayoutGrid } from 'lucide-react';
@@ -24,8 +25,13 @@ const mainNavItems: NavItem[] = [
     icon: LayoutGrid,
   },
   {
-    title: 'Schools Management',
+    title: 'Schools',
     href: Schools.index(),
+    icon: GraduationCap,
+  },
+  {
+    title: 'Schools Management',
+    href: SchoolsManagement.index(),
     icon: GraduationCap,
   },
 ];

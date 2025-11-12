@@ -24,7 +24,7 @@ class SchoolsController extends Controller
             perPage: $request->query('page_size', 10),
         );
 
-        return Inertia::render('schools/index', [
+        return Inertia::render('management/schools/index', [
             'schools' => $schools,
         ]);
     }

@@ -1,12 +1,16 @@
 <?php
 
-use App\Http\Controllers\Management\SchoolsController;
+use App\Http\Controllers\Management\SchoolsController as SchoolsManagementController;
+use App\Http\Controllers\SchoolsController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function () {
 
+    Route::get('schools', [SchoolsController::class, 'index'])
+        ->name('schools.index');
+
     Route::prefix('management')->group(function () {
-       Route::get('schools', [SchoolsController::class, 'index'])
+       Route::get('schools', [SchoolsManagementController::class, 'index'])
             ->name('management.schools.index');
     });
 

@@ -1,41 +1,30 @@
-'use client';
-
-import DataTable from '@/components/data-table';
-import AppLayout from '@/layouts/app-layout';
-import { Head, usePage } from '@inertiajs/react';
-import { School, SharedData } from '@/types';
-import { index } from '@/actions/App/Http/Controllers/Management/SchoolsController';
-import { RouteQueryOptions } from '@/wayfinder';
+import AppLayout from "@/layouts/app-layout";
+import { Head } from "@inertiajs/react";
 import { columns } from './columns';
+import DataTable from "@/components/data-table";
+import { Button } from "@/components/ui/button";
 
-interface PageProps {
-  schools: {
-    data: School[],
-    total: number;
-    current_page: number;
-    per_page: number;
-  }
-}
-
-export default function Index() {
-  const { schools } = usePage<SharedData & PageProps>().props;
-
-  const options = {
-    rowCount: schools.total,
-    pageIndex: schools.current_page,
-    pageSize: schools.per_page,
-  }
-
-  const action = (options?: RouteQueryOptions): string => {
-    return index(options).url;
+export default function Index()
+{
+  const action = () => {
+    return '';
   }
 
   return (
     <AppLayout>
       <Head title="Schools"></Head>
       <div className="p-4">
-        <DataTable columns={columns} data={schools.data} options={options} action={action} />
+        <div className="flex items-center justify-between mb-4">
+          <h3>My Schools</h3>
+
+          <Button variant="default">
+            Attach
+          </Button>
+        </div>
+
+        <DataTable columns={columns} data={[]} action={action} />
       </div>
     </AppLayout>
   );
 }
+

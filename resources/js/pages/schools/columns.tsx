@@ -1,8 +1,8 @@
+import { Button } from "@/components/ui/button"
 import { School } from "@/types";
-import { Column, ColumnDef } from "@tanstack/react-table";
-import { Button } from "@/components/ui/button";
-import { ArrowUpDown } from "lucide-react";
 import { router } from "@inertiajs/react";
+import { Column, ColumnDef } from "@tanstack/react-table";
+import { ArrowUpDown } from "lucide-react"
 import { useRoute } from "ziggy-js";
 
 const toggleSorting = (column: Column<School, unknown>) => {
@@ -61,32 +61,5 @@ export const columns: ColumnDef<School>[] = [
       )
     },
   },
-  {
-    accessorKey: 'city',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => toggleSorting(column)}
-        >
-          City
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-  },
-  {
-    accessorKey: 'state',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => toggleSorting(column)}
-        >
-          State
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-  },
+
 ];
