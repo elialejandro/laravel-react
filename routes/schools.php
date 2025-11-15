@@ -9,6 +9,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('schools', [SchoolsController::class, 'index'])
         ->name('schools.index');
 
+    Route::get('schools/search', [SchoolsController::class, 'search'])
+        ->name('school.search');
+
     Route::prefix('management')->group(function () {
        Route::get('schools', [SchoolsManagementController::class, 'index'])
             ->name('management.schools.index');
