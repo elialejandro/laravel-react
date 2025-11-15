@@ -3,6 +3,7 @@ import { Head } from "@inertiajs/react";
 import { columns } from './columns';
 import DataTable from "@/components/data-table";
 import { Button } from "@/components/ui/button";
+import SchoolModal from "./modal";
 
 export default function Index()
 {
@@ -17,9 +18,7 @@ export default function Index()
         <div className="flex items-center justify-between mb-4">
           <h3>My Schools</h3>
 
-          <Button variant="default">
-            Attach
-          </Button>
+          <SchoolModal />
         </div>
 
         <DataTable columns={columns} data={[]} action={action} />
