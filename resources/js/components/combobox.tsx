@@ -3,38 +3,62 @@ import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Button } from "./ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { School } from "@/types";
 import axios from "axios";
 import { search } from "@/actions/App/Http/Controllers/SchoolsController";
 import { useDebouncedCallback } from "use-debounce";
 
+export interface ItemProps {
+  key: string | number;
+  value: string;
+  [propName: string]: unknown;
+}
 
-export default function ComboBox() {
+interface ComboBoxProps {
+  items: ItemProps[],
+  onChange: (value: string) => void
+  itemTitle?: string;
+  itemValue?: string
+}
+
+export default function ComboBox({
+    items,
+    onChange,
+    itemTitle = 'value',
+    itemValue = 'key'
+  }: ComboBoxProps
+) {
 
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
-  const [data, setData] = useState<School[]>([]);
+  // const [data, setData] = useState<School[]>([]);
 
   const debounce = useDebouncedCallback((value: string) => {
 
-    axios.get(search({query: { q: value }}).url)
-      .then((response) => {
-        setData(response.data.data);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    // axios.get(search({query: { q: value }}).url)
+    //   .then((response) => {
+    //     setData(response.data.data);
+    //   })
+    //   .catch((err) => {
+    //     console.log(err);
+    //   });
 
   }, 500);
 
-  const showSchool = () => {
-    const school = data.find(item => item.code === value || item.name.includes(value));
+  const showTitle = () => {
+    const item = items.find((item: ItemProps) => item[itemValue] === value || (item[itemTitle] as string).includes(value));
 
-    if (school === undefined) { '' };
+    if (item !== undefined) {
+      return `${item[itemTitle]}`;
+    };
 
-    return `${school?.code} - ${school?.name}`;
+    return '';
   }
+
+  useEffect(() => {
+    onChange(value);
+  }, [value])
 
   return (
     <>
@@ -42,7 +66,7 @@ export default function ComboBox() {
 
             <PopoverTrigger asChild>
               <Button variant="outline" className="w-full justify-between">
-                {value ? <>{ showSchool() }</>: <>Selecciona una Escuela</>}
+                {value ? <>{ showTitle() }</>: <>Selecciona una Escuela</>}
                 <ChevronsUpDown className="opacity-50" />
               </Button>
             </PopoverTrigger>
@@ -50,8 +74,8 @@ export default function ComboBox() {
             <PopoverContent className="w-[330px] md:w-96 lg:w-[462px] p-0">
 
               <Command filter={(value, search, keywords) => {
-                if (data.findIndex(item => item.code === search)
-                  || data.findIndex(item => item.name.toLowerCase().includes(search.toLowerCase()))) {
+                if (items.findIndex(item => item[itemValue] === search)
+                  || items.findIndex(item => (item[itemTitle] as string).toLowerCase().includes(search.toLowerCase()))) {
                   return 1;
                 }
 
@@ -61,19 +85,19 @@ export default function ComboBox() {
                 <CommandList>
                   <CommandEmpty>Escuela no existe</CommandEmpty>
                   <CommandGroup>
-                    {data.map((item) => (
+                    {items.map((item: ItemProps) => (
                       <CommandItem
-                        key={item.code}
-                        value={item.code}
+                        key={item[itemValue] as string}
+                        value={item[itemValue] as string}
                         onSelect={(currentValue) => {
                           setValue(currentValue === value ? "" : currentValue);
                           setOpen(false);
                         }}
                       >
-                        {item.code} - {item.name}
+                        {(item[itemValue] as string)} - {(item[itemTitle] as string)}
                         <Check className={cn(
                           "ml-auto",
-                          value === item.name ? "opacity-100": "opacity-0"
+                          value === item[itemValue] ? "opacity-100": "opacity-0"
                         )} />
                       </CommandItem>
                     ))}

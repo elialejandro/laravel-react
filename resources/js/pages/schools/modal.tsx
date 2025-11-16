@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogDescription } from "@radix-ui/react-dialog";
 import ComboBox from "@/components/combobox";
+import SelectSchool from "./select-school";
 
 export default function SchoolModal() {
 
@@ -30,7 +31,7 @@ export default function SchoolModal() {
 
         <div>
 
-          <ComboBox />
+          <SelectSchool />
 
         </div>
 
