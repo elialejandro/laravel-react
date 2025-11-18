@@ -10,10 +10,19 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogDescription } from "@radix-ui/react-dialog";
-import ComboBox from "@/components/combobox";
 import SelectSchool from "./select-school";
+import { useCallback, useState } from "react";
+import { School } from "@/types";
+import axios from "axios";
+import { store } from "@/actions/App/Http/Controllers/SchoolsController";
 
 export default function SchoolModal() {
+
+  const [selectedItem, setSelectedItem] = useState<School>();
+
+  const handleSubmit = useCallback(() => {
+    axios.post(store().url, { school_id: selectedItem?.id });
+  }, [selectedItem]);
 
   return (
     <div>
@@ -31,7 +40,7 @@ export default function SchoolModal() {
 
         <div>
 
-          <SelectSchool />
+          <SelectSchool onSelectedItem={setSelectedItem} />
 
         </div>
 
@@ -42,7 +51,7 @@ export default function SchoolModal() {
             </Button>
           </DialogClose>
 
-          <Button onClick={() => console.log('Hola mundo') }>
+          <Button onClick={() => { handleSubmit() }}>
             Save
           </Button>
 

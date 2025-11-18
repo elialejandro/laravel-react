@@ -1,18 +1,41 @@
-import ComboBox from "@/components/combobox";
-import { School } from "@/types";
-import axios from "axios";
-import { useEffect, useState } from "react";
-import { search } from "@/actions/App/Http/Controllers/SchoolsController";
-import { ItemProps } from "@/components/combobox";
+import { search } from '@/actions/App/Http/Controllers/SchoolsController';
+import ComboBox, { ItemProps } from '@/components/combobox';
+import { School } from '@/types';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { useDebouncedCallback } from 'use-debounce';
 
 type SchoolItem = School & ItemProps;
 
-export default function SelectSchool () {
+interface SelectSchoolProps {
+  onSelectedItem: (item: School) => void
+}
 
-  const [items, setItems] = useState<SchoolItem[]>([])
+export default function SelectSchool({onSelectedItem}: SelectSchoolProps) {
+  const [items, setItems] = useState<SchoolItem[]>([]);
+  const [selectedItem, setSelectedItem] = useState<SchoolItem | ItemProps>();
+
+  const debounce = useDebouncedCallback((value: string) => {
+    axios.get(search({query: { q: value }}).url)
+      .then((response) => {
+        setItems(response.data.data);
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  }, 500);
+
+  const formatTitle = (item: ItemProps): string => {
+    return `${item['code']} - ${item['name']}`;
+  };
 
   useEffect(() => {
-    axios.get(search().url)
+    onSelectedItem(selectedItem as School);
+  }, [selectedItem]);
+
+  useEffect(() => {
+    axios
+      .get(search().url)
       .then((response) => {
         setItems(response.data.data);
       })
@@ -21,11 +44,16 @@ export default function SelectSchool () {
       });
   }, []);
 
-
   return (
     <>
-      <ComboBox items={items} itemTitle="name" itemValue="code" onChange={() => {}}></ComboBox>
+      <ComboBox
+        items={items}
+        itemTitle="name"
+        itemValue="code"
+        onChange={setSelectedItem}
+        formatTitle={formatTitle}
+        onSearch={(value) => debounce(value)}
+      ></ComboBox>
     </>
-  )
-
+  );
 }

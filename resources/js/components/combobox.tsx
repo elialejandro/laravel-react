@@ -10,54 +10,49 @@ import { search } from "@/actions/App/Http/Controllers/SchoolsController";
 import { useDebouncedCallback } from "use-debounce";
 
 export interface ItemProps {
-  key: string | number;
-  value: string;
   [propName: string]: unknown;
 }
 
 interface ComboBoxProps {
-  items: ItemProps[],
-  onChange: (value: string) => void
+  items: ItemProps[];
   itemTitle?: string;
-  itemValue?: string
+  itemValue?: string;
+  formatTitle?: (item: ItemProps) => string;
+  onChange: (item: ItemProps) => void;
+  onSearch: (value: string) => void;
 }
 
 export default function ComboBox({
     items,
     onChange,
     itemTitle = 'value',
-    itemValue = 'key'
+    itemValue = 'key',
+    formatTitle = (item: ItemProps): string => String(item[itemTitle]),
+    onSearch = (value: string) => ({})
   }: ComboBoxProps
 ) {
 
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
-  // const [data, setData] = useState<School[]>([]);
-
-  const debounce = useDebouncedCallback((value: string) => {
-
-    // axios.get(search({query: { q: value }}).url)
-    //   .then((response) => {
-    //     setData(response.data.data);
-    //   })
-    //   .catch((err) => {
-    //     console.log(err);
-    //   });
-
-  }, 500);
 
   const showTitle = () => {
-    const item = items.find((item: ItemProps) => item[itemValue] === value || (item[itemTitle] as string).includes(value));
+    const item = items.find((item: ItemProps) => {
+      const itemVal = String(item[itemValue]);
+      const itemTit = String(item[itemTitle]);
+
+      return itemVal === value || itemTit.includes(value)
+    });
 
     if (item !== undefined) {
-      return `${item[itemTitle]}`;
+      return formatTitle(item);
     };
 
     return '';
   }
 
   useEffect(() => {
-    onChange(value);
+    const item = items.find(item => item[itemValue] === value);
+    onChange(item);
   }, [value])
 
   return (
@@ -81,26 +76,28 @@ export default function ComboBox({
 
                 return 0;
               }}>
-                <CommandInput placeholder="Buscar" className="h-9" onValueChange={(value) => debounce(value)}/>
+                <CommandInput placeholder="Buscar" className="h-9" onValueChange={onSearch}/>
                 <CommandList>
                   <CommandEmpty>Escuela no existe</CommandEmpty>
                   <CommandGroup>
-                    {items.map((item: ItemProps) => (
-                      <CommandItem
-                        key={item[itemValue] as string}
-                        value={item[itemValue] as string}
+                    {items.map((item: ItemProps) => {
+                      const itemVal = String(item[itemValue]);
+
+                      return <CommandItem
+                        key={itemVal}
+                        value={itemVal}
                         onSelect={(currentValue) => {
                           setValue(currentValue === value ? "" : currentValue);
                           setOpen(false);
                         }}
                       >
-                        {(item[itemValue] as string)} - {(item[itemTitle] as string)}
+                        { formatTitle(item) }
                         <Check className={cn(
                           "ml-auto",
-                          value === item[itemValue] ? "opacity-100": "opacity-0"
+                          value === itemVal ? "opacity-100": "opacity-0"
                         )} />
                       </CommandItem>
-                    ))}
+                    })}
                   </CommandGroup>
                 </CommandList>
               </Command>
