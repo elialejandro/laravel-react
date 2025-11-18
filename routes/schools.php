@@ -9,6 +9,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('schools', [SchoolsController::class, 'index'])
         ->name('schools.index');
 
+    Route::post('schools', [SchoolsController::class, 'store'])
+        ->name('schools.store');
+
     Route::get('schools/search', [SchoolsController::class, 'search'])
         ->name('school.search');
 
