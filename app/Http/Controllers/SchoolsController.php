@@ -9,9 +9,21 @@ use Inertia\Inertia;
 
 class SchoolsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return Inertia::render('schools/index');
+        $user = Auth::user();
+        $user->loadMissing('schools');
+
+        $query = $user->schools();
+
+        $query->orderBy(
+            $request->query('column', 'id'),
+            $request->query('direction', 'asc')
+        );
+
+        return Inertia::render('schools/index', [
+            'schools' => $query->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -22,6 +34,8 @@ class SchoolsController extends Controller
         $user = Auth::user();
 
         $user->schools()->attach($request->input('school_id'));
+
+        sleep(2);
 
         return response()
             ->json([

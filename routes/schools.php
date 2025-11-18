@@ -13,7 +13,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('schools.store');
 
     Route::get('schools/search', [SchoolsController::class, 'search'])
-        ->name('school.search');
+        ->name('schools.search');
 
     Route::prefix('management')->group(function () {
        Route::get('schools', [SchoolsManagementController::class, 'index'])
