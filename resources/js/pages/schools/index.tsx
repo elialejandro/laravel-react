@@ -2,10 +2,10 @@ import AppLayout from "@/layouts/app-layout";
 import { Head } from "@inertiajs/react";
 import { columns } from './columns';
 import DataTable from "@/components/data-table";
-import { Button } from "@/components/ui/button";
 import SchoolModal from "./modal";
+import { School } from "@/types";
 
-export default function Index()
+export default function Index({ schools }: {schools: School[]})
 {
   const action = () => {
     return '';
@@ -21,7 +21,7 @@ export default function Index()
           <SchoolModal />
         </div>
 
-        <DataTable columns={columns} data={[]} action={action} />
+        <DataTable columns={columns} data={schools} action={action} />
       </div>
     </AppLayout>
   );

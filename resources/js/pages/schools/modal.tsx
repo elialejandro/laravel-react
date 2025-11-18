@@ -15,18 +15,26 @@ import { useCallback, useState } from "react";
 import { School } from "@/types";
 import axios from "axios";
 import { store } from "@/actions/App/Http/Controllers/SchoolsController";
+import { Spinner } from "@/components/ui/spinner";
 
 export default function SchoolModal() {
 
+  const [open, setOpen] = useState(false);
+  const [processing, setProcessing] = useState(false);
   const [selectedItem, setSelectedItem] = useState<School>();
 
   const handleSubmit = useCallback(() => {
-    axios.post(store().url, { school_id: selectedItem?.id });
+    setProcessing(true);
+    axios.post(store().url, { school_id: selectedItem?.id })
+      .then(() => {
+        setProcessing(false);
+        setOpen(false);
+      });
   }, [selectedItem]);
 
   return (
     <div>
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="default">
           Attach
@@ -51,7 +59,11 @@ export default function SchoolModal() {
             </Button>
           </DialogClose>
 
-          <Button onClick={() => { handleSubmit() }}>
+          <Button
+            onClick={() => { handleSubmit() }}
+            disabled={processing}
+          >
+            {processing && <Spinner />}
             Save
           </Button>
 

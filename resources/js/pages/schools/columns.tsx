@@ -20,20 +20,6 @@ const toggleSorting = (column: Column<School, unknown>) => {
 
 export const columns: ColumnDef<School>[] = [
   {
-    accessorKey: 'id',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => toggleSorting(column)}
-        >
-          ID
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      )
-    },
-  },
-  {
     accessorKey: 'code',
     header: ({ column }) => {
       return (
