@@ -1,0 +1,58 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smilef-php8.4
+    #command: php artisan migrate --force
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - "9000:9000"
+    user: "1000:1000"
+    volumes:
+      - .:/var/www/html
+    networks:
+      - php-network
+    depends_on:
+      - mysql
+
+  web:
+    image: nginx:latest
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - .:/var/www/html
+    ports:
+      - "80:80"
+    environment:
+      # - NGINX_HOST=foobar.com
+      - NGINX_PORT=80
+    networks:
+      - php-network
+
+  mysql:
+    image: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: laravel
+      MYSQL_USER: laravel
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - php-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-ppassword"]
+      retries: 3
+      timeout: 5s
+
+volumes:
+  mysql-data:
+
+networks:
+  php-network:
+    driver: bridge
